@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: OpenMinis/OpenMinis
-          ref: f74bca69aaf028209a80435e8c805cb5db21bfa9
+          ref: 1a71df0f381cefde80bf912b723de6f9831bc177
           submodules: recursive
           persist-credentials: false
       - name: Prepare Xcode and build tools
@@ -31,15 +31,16 @@ jobs:
           cache: false
       - name: Build LAME and FFmpeg
         run: |
-          ./deps/build_lame.sh
-          ./deps/build_ffmpeg.sh
+          brew fetch --build-from-source lame
+          cp "$(brew --cache --build-from-source lame)" deps/lame-3.100.tar.gz
+          bash deps/build_lame.sh
+          bash deps/build_ffmpeg.sh
       - name: Build iSH and prepare the root filesystem
         run: |
-          ./deps/build_ish.sh
-          ./deps/build_aot.sh
-          ./deps/prepare_alpine_rootfs.sh
+          bash deps/build_ish.sh
+          bash deps/prepare_alpine_rootfs.sh
       - name: Build rclone for iOS
-        run: ./deps/build_rclone_ios.sh
+        run: bash deps/build_rclone_ios.sh
       - name: Build the iPhone app
         run: |
           xcodebuild -project src/ios/Minis.xcodeproj -scheme Minis -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/minis-build" CODE_SIGNING_ALLOWED=NO build
